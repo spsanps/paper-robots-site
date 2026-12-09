@@ -13,6 +13,8 @@ const root = fileURLToPath(new URL('../',import.meta.url));
 const dist = resolve(root,'dist');
 const base = (process.env.SITE_BASE_PATH || '').replace(/\/$/,'');
 if(base && !/^\/[a-zA-Z0-9_-]+$/.test(base)) throw new Error('Invalid SITE_BASE_PATH');
+// A base path is a preview (noindex) unless SITE_INDEXABLE=1: the sankala.me archive copy.
+const indexable = process.env.SITE_INDEXABLE === '1';
 if(site.substack && !/^https:\/\/[a-z0-9-]+\.substack\.com$/.test(site.substack)) throw new Error('Use the verified Substack publication origin without a trailing slash.');
 await rm(dist,{recursive:true,force:true});
 await cp(resolve(root,'public'),dist,{recursive:true});
@@ -35,7 +37,7 @@ if(base) {
 }
 const paths=[];
 async function page(path,title,content,extra={}) {
-  const document=layout({path,title,content,...extra,webAnalytics:process.env.VERCEL === '1' && !base,noindex:extra.noindex || Boolean(base)}).replace(/((?:href|src|data-preview)=['"])\/(?!\/)/g,`$1${base}/`);
+  const document=layout({path,title,content,...extra,webAnalytics:process.env.VERCEL === '1' && !base,noindex:extra.noindex || (Boolean(base) && !indexable)}).replace(/((?:href|src|data-preview)=['"])\/(?!\/)/g,`$1${base}/`);
   const output=resolve(dist,path === '/404.html' ? '404.html' : '.'+path,'index.html');
   const target=path === '/404.html' ? resolve(dist,'404.html') : output;
   await mkdir(dirname(target),{recursive:true});
@@ -111,7 +113,7 @@ for (const {from,to,label,stub=true} of removed) {
   await writeFile(resolve(dist,'.'+from,'index.html'),redirectStub(to,label,base));
 }
 await writeFile(resolve(dist,'sitemap.xml'),`<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p=>`<url><loc>${site.url+p}</loc></url>`).join('')}</urlset>`);
-await writeFile(resolve(dist,'robots.txt'),`User-agent: *\n${base ? 'Disallow: /' : 'Allow: /'}\nSitemap: ${site.url}/sitemap.xml\n`);
+await writeFile(resolve(dist,'robots.txt'),`User-agent: *\n${base && !indexable ? 'Disallow: /' : 'Allow: /'}\nSitemap: ${site.url}/sitemap.xml\n`);
 await writeFile(resolve(dist,'feed.xml'),`<?xml version="1.0" encoding="utf-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Paper Robots</title><link>${site.url}/</link><description>${esc(site.description)}</description><language>en</language><atom:link href="${site.url}/feed.xml" rel="self" type="application/rss+xml"/><item><title>How to Please a Capricious God — animated film</title><link>${site.url}/films/capricious-god/</link><guid isPermaLink="false">paper-robots:capricious-god</guid><description>An animated allegory of the OpenAI–Hugging Face incident, told from the agents’ point of view. By San Kala.</description></item><item><title>GPT-7 Will Have Arms</title><link>${gpt7Essay}</link><guid isPermaLink="false">paper-robots:gpt7-will-have-arms</guid><description>The coming convergence of foundation models and robotics. Essay: December 2025. Film: September 2026.</description></item></channel></rss>`);
 await writeFile(resolve(dist,'llms.txt'),`# Paper Robots\n\n${site.description}\n\n- [How to Please a Capricious God](${site.url}/films/capricious-god/): Animated film about the OpenAI–Hugging Face incident; script, chapters and sources.\n- [GPT-7 Will Have Arms](${gpt7Essay}): The essay, on San Kala's site. Original essay December 2025.\n- [Film](${site.filmUrl}): The Coming Robotics Revolution, September 2026.\n- [Author](${site.authorUrl}/)\n`);
 const substackDir=resolve(root,'publishing/substack/gpt7-will-have-arms');

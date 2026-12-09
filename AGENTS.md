@@ -1,5 +1,11 @@
 # Paper Robots website
 
+December 8, 2026: Paper Robots is archived (San: no more films). The site now lives at
+https://www.sankala.me/paper-robots/: build it with `SITE_BASE_PATH=/paper-robots SITE_INDEXABLE=1 npm run build`
+and copy dist/ into the sankala.me repo's public/paper-robots/. Here, vercel.json keeps its old redirects and ends in
+a catch-all 308 that sends every paperrobots.studio path to the same path under sankala.me/paper-robots/. The archive
+note: the homepage's collection line and the footer's small print. paperrobots.studio expires 2027-09-06, auto-renew off.
+
 October 3, 2026 (later): San asked for the rest of the site to be thought through
 ("upping or pruning", "or just relinking"). Branch `subpages` (not merged or deployed):
 nav is Films · Essays · About; `/essays/` (one essay) redirects to the homepage's reading
