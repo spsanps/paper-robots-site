@@ -41,8 +41,8 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
-      "destination": "https://www.sankala.me/paper-robots/:path*",
+      "source": "/(.*)",
+      "destination": "https://www.sankala.me/paper-robots/$1",
       "permanent": true
     }
   ]
